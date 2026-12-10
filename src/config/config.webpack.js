@@ -59,7 +59,7 @@ const createWebpackConfig = (envArgs, argv) => {
 		},
 		target: ['web', 'es5'],
 		devtool: env.getEnvSpecific(isProduction, 'source-map', 'cheap-module-source-map'),
-		module: moduleConfig(userConfig, { isProduction }),
+		module: moduleConfig(userConfig, { isProduction, isWatching: env.isWatching }),
 		resolve: {
 			modules: [userConfig.paths.src, userConfig.paths.templates, 'node_modules'],
 			extensions: ['.js', '.jsx', '.json'],
@@ -93,28 +93,6 @@ const createWebpackConfig = (envArgs, argv) => {
 		plugins: pluginsConfig(userConfig, { ...env, isProduction }, fileName),
 		optimization: optimizationConfig(userConfig, { isProduction }),
 	};
-
-	// ------------------------------------------------------------------
-	// Inject HMR bootstrap helper into every entry when running via
-	// `webpack serve` (watch mode). This guarantees the helper is NEVER
-	// bundled in a normal `webpack --mode development` or production build.
-	// ------------------------------------------------------------------
-	if ( env.isWatching ) {
-		const hmrHelper = pathUtils.fromConfig( 'util/hmr-helper.js' );
-
-		// Support both object and function forms of `entry`.
-		const originalEntries =
-			typeof baseConfig.entry === 'function'
-				? baseConfig.entry()
-				: { ...baseConfig.entry };
-
-		Object.keys( originalEntries ).forEach( ( key ) => {
-			const value = originalEntries[ key ];
-			originalEntries[ key ] = Array.isArray( value ) ? [ hmrHelper, ...value ] : [ hmrHelper, value ];
-		} );
-
-		baseConfig.entry = originalEntries;
-	}
 
 	const devServerConfig = isProduction ? {} : watchConfig(userConfig, { isProduction });
 

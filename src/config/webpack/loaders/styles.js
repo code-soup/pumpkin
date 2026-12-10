@@ -25,7 +25,7 @@ export default (config, { isProduction, isWatching }) => {
         {
             loader: 'css-loader',
             options: {
-                sourceMap: !isProduction,
+                sourceMap: true,
                 importLoaders: 3,
                 esModule: true,
             },
