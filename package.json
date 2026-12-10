@@ -18,7 +18,8 @@
         "url": "https://github.com/code-soup/pumpkin/issues"
     },
     "engines": {
-        "node": ">=20.19.0"
+        "node": ">=20.19.0",
+        "npm": ">=10.0.0"
     },
     "authors": [
         {
