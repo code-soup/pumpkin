@@ -1,6 +1,12 @@
 /**
- * Run scripts on document ready
+ * Common bundle bootstrap (runs on load and after webpack HMR updates).
  */
-document.addEventListener("DOMContentLoaded", () => {
+import hmrHelper from "@/config/util/hmr-helper.js";
 
-});
+function boot() {
+	document.addEventListener("DOMContentLoaded", () => {
+		// Theme scripts entry point.
+	});
+}
+
+hmrHelper(boot);
