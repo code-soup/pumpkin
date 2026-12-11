@@ -117,7 +117,7 @@ class TemplateAdmin {
 		if ( isset( $this->custom_templates[ $post_type ] ) ) {
 			// Process templates with raw name as key and display name as value
 			foreach ( $this->custom_templates[ $post_type ] as $raw_name => $display_name ) {
-				$templates[ $raw_name ] = $display_name;
+				$templates[ 'template-' . $raw_name ] = $display_name;
 			}
 		}
 

@@ -5,7 +5,6 @@ namespace CodeSoup\Pumpkin\WpMods;
 // Don't allow direct access to file
 defined( 'ABSPATH' ) || die;
 
-use CodeSoup\Pumpkin\ACF\Options;
 use CodeSoup\Pumpkin\Utils\TemplateUtilities;
 
 
@@ -338,7 +337,7 @@ class TemplateLoader {
 	 * Load the head template part
 	 */
 	public function load_head_template(): void {
-		// $this->load_template_part( 'inc/index' );
+		$this->load_page_config();
 		$this->load_template_part( 'head' );
 	}
 
@@ -376,6 +375,14 @@ class TemplateLoader {
 	 * @return void
 	 */
 	public function load_page_config(): void {
+		$common = $this->normalize_path(
+			$this->build_template_path( 'templates/shared/parts/page-config-common.php' )
+		);
+
+		if ( $this->template_exists( $common ) ) {
+			include $common;
+		}
+
 		$this->load_template_part( 'page-config' );
 	}
 
@@ -557,6 +564,12 @@ class TemplateLoader {
 	 * @return array Template paths
 	 */
 	private function get_date_templates( string $filename ): array {
+		$post_type = get_query_var( 'post_type' );
+		if ( is_array( $post_type ) ) {
+			$post_type = reset( $post_type );
+		}
+		$post_type = str_replace( '_', '-', (string) $post_type );
+
 		return [
 			"templates/{$post_type}/date/{$filename}.php",
 			"templates/virtual/date/{$filename}.php",

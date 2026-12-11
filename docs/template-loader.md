@@ -22,6 +22,9 @@ Folder-based template system with automatic discovery and hierarchical fallbacks
 ```
 
 **Step 2:** Add `index.php`
+
+Folder routing for `page_template`, `single_template`, and related filters is handled by `CodeSoup\Pumpkin\WpMods\Template_Router` in `includes/mods-wp/`.
+
 ```php
 <?php
 use CodeSoup\Pumpkin\ACF\Sections;

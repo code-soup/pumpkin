@@ -4,9 +4,12 @@ Hardcoded configuration for settings that don't need WordPress admin editing.
 
 ## File Hierarchy
 
-1. `/page-config.php` (Global)
-2. `/templates/post-type/{post-type}/page-config.php` (Post-type)
-3. `/templates/post-type/{post-type}/{template}/page-config.php` (Template)
+1. `/templates/shared/parts/page-config-common.php` (Shared chrome defaults)
+2. `/page-config.php` (Global)
+3. `/templates/post-type/{post-type}/page-config.php` (Post-type)
+4. `/templates/post-type/{post-type}/{template}/page-config.php` (Template)
+
+`TemplateLoader::load_page_config()` runs during `pumpkin_page_head` in that order (common file first, then hierarchy).
 
 Later files override earlier ones.
 
