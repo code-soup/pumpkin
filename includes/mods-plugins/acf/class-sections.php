@@ -479,7 +479,7 @@ final class Sections {
 
 		$slug = apply_filters(
 			'pumpkin_section_slug',
-			$this->normalize_slug( (string) $data['acf_fc_layout'] )
+			self::normalize_layout_slug( (string) $data['acf_fc_layout'] )
 		);
 
 		if ( ! $this->should_render_section( $slug ) ) {
@@ -533,8 +533,35 @@ final class Sections {
 	}
 
 	private function process_section_data( array $sections ): array {
+		$processed = [];
 
-        return $sections;
+		foreach ( $sections as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+
+			$layout = (string) ( $row['acf_fc_layout'] ?? '' );
+
+			if ( self::REUSABLE_SECTION_LAYOUT === $layout ) {
+				$reference_id = $row['section'] ?? 0;
+				if ( is_object( $reference_id ) && isset( $reference_id->ID ) ) {
+					$reference_id = $reference_id->ID;
+				}
+
+				$reference_id = (int) $reference_id;
+				if ( $reference_id > 0 ) {
+					$referenced = get_field( self::ACF_FIELD_NAME_DEFAULT, $reference_id );
+					if ( is_array( $referenced ) && ! empty( $referenced[0] ) && is_array( $referenced[0] ) ) {
+						$processed[] = $referenced[0];
+					}
+				}
+				continue;
+			}
+
+			$processed[] = $row;
+		}
+
+		return $processed;
 	}
 
     private function get_nested_data( array $data ) : array {
@@ -568,7 +595,7 @@ final class Sections {
 				continue;
 			}
 
-			$slug = $this->normalize_slug( (string) $data['acf_fc_layout'] );
+			$slug = self::normalize_layout_slug( (string) $data['acf_fc_layout'] );
 
 			// Check post-type specific inc file first (at post-type level, not section level)
 			$post_type_inc = sprintf(
@@ -845,11 +872,41 @@ final class Sections {
 	 * @param string $name Section name
 	 * @return string Normalized slug
 	 */
-	private function normalize_slug( string $name ): string {
-		$slug = str_replace( ['section'], '', $name );
+	public static function normalize_layout_slug( string $name ): string {
+		$slug = str_replace( [ 'section', 'wgt' ], '', $name );
 		$slug = str_replace( '_', '-', sanitize_title( $slug ) );
 
 		return trim( $slug, '-' );
+	}
+
+	/**
+	 * Whether the current post flex field includes a section layout slug.
+	 */
+	public function has_section( string $slug ): bool {
+		$needle = self::normalize_layout_slug( $slug );
+
+		foreach ( $this->get_sections() as $section ) {
+			if ( ! is_array( $section ) || empty( $section['acf_fc_layout'] ) ) {
+				continue;
+			}
+
+			if ( self::normalize_layout_slug( (string) $section['acf_fc_layout'] ) === $needle ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Estimate reading time in minutes from HTML or plain text content.
+	 */
+	public function get_reading_time_minutes( string $content, int $wpm = 200 ): int {
+		$char_count = mb_strlen( wp_strip_all_tags( $content ) );
+		$word_count = (int) ceil( $char_count / 5.5 );
+		$minutes    = (int) ceil( $word_count / max( 1, $wpm ) );
+
+		return max( 1, $minutes );
 	}
 
 	/**

@@ -182,9 +182,8 @@ final class ScriptLoader {
 			wp_enqueue_style( 'pumpkin-common-css', $common_css, ['pumpkin-vendor-css'], null );
 		}
 
-		// Enqueue template specific JS if exists
-		$template_js = self::get_asset( $template_name . '.js' );
-		if ( $template_js ) {
+		$template_js = self::get_asset_uri( $template_name . '.js' );
+		if ( null !== $template_js ) {
 			wp_enqueue_script(
 				'pumpkin-template-js-' . $template_name,
 				$template_js,
@@ -194,9 +193,8 @@ final class ScriptLoader {
 			);
 		}
 
-		// Enqueue template specific CSS if exists
-		$template_css = self::get_asset( $template_name . '.css' );
-		if ( $template_css ) {
+		$template_css = self::get_asset_uri( $template_name . '.css' );
+		if ( null !== $template_css ) {
 			wp_enqueue_style(
 				'pumpkin-template-css-' . $template_name,
 				$template_css,
@@ -205,9 +203,8 @@ final class ScriptLoader {
 			);
 		}
 
-		// Enqueue async template specific JS if exists
-		$template_async_js = self::get_asset( $template_name . '-async.js' );
-		if ( $template_async_js ) {
+		$template_async_js = self::get_asset_uri( $template_name . '-async.js' );
+		if ( null !== $template_async_js ) {
 			wp_enqueue_script(
 				'pumpkin-template-js-' . $template_name . '-async',
 				$template_async_js,
@@ -217,9 +214,8 @@ final class ScriptLoader {
 			);
 		}
 
-		// Enqueue async template specific CSS if exists
-		$template_async_css = self::get_asset( $template_name . '-async.css' );
-		if ( $template_async_css ) {
+		$template_async_css = self::get_asset_uri( $template_name . '-async.css' );
+		if ( null !== $template_async_css ) {
 			wp_enqueue_style(
 				'pumpkin/template-css-' . $template_name . '-async',
 				$template_async_css,
@@ -231,23 +227,22 @@ final class ScriptLoader {
 		/**
 		 * Load section based CSS/Js
 		 */
-		if ( class_exists('CodeSoup\Pumpkin\ACF\Sections') )
-		{
-			$sections = \CodeSoup\Pumpkin\ACF\Sections::get_instance();
+		if ( class_exists( 'CodeSoup\Pumpkin\ACF\Sections' ) ) {
+			$sections      = \CodeSoup\Pumpkin\ACF\Sections::create_for_current_post();
 			$sections_data = $sections->get_sections();
 
 			if ( ! empty( $sections_data ) && is_array( $sections_data ) ) {
 				foreach ( $sections_data as $section ) {
-					// Skip invalid section data
 					if ( ! is_array( $section ) || empty( $section['acf_fc_layout'] ) ) {
 						continue;
 					}
-					
-					$section_slug = str_replace( '_', '-', $section['acf_fc_layout'] );
 
-					// Enqueue section JS if exists
-					$section_js = self::get_asset( 'section-' . $section_slug . '.js' );
-					if ( $section_js ) {
+					$section_slug = \CodeSoup\Pumpkin\ACF\Sections::normalize_layout_slug(
+						(string) $section['acf_fc_layout']
+					);
+
+					$section_js = self::get_asset_uri( 'section-' . $section_slug . '.js' );
+					if ( null !== $section_js ) {
 						wp_enqueue_script(
 							'pumpkin-section-js-' . $section_slug,
 							$section_js,
@@ -257,10 +252,8 @@ final class ScriptLoader {
 						);
 					}
 
-					// Enqueue section CSS if exists
-					$section_css = self::get_asset( 'section-' . $section_slug . '.css' );
-					
-					if ( $section_css ) {
+					$section_css = self::get_asset_uri( 'section-' . $section_slug . '.css' );
+					if ( null !== $section_css ) {
 						wp_enqueue_style(
 							'pumpkin-section-css-' . $section_slug,
 							$section_css,
