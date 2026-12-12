@@ -167,7 +167,7 @@ class Setup {
 	 * @return string
 	 */
 	public function set_json_save_path(): string {
-		return $this->join_paths( $this->get_theme_directory(), 'includes', 'acf', 'json' );
+		return $this->join_paths( $this->get_theme_directory(), 'includes', 'mods-plugins', 'acf', 'json' );
 	}
 
 	/**
@@ -178,7 +178,7 @@ class Setup {
 	 */
 	public function set_json_load_path( array $paths ): array {
 		unset( $paths[0] );
-		$paths[] = $this->join_paths( $this->get_theme_directory(), 'includes', 'acf', 'json' );
+		$paths[] = $this->join_paths( $this->get_theme_directory(), 'includes', 'mods-plugins', 'acf', 'json' );
 		return $paths;
 	}
 
@@ -205,7 +205,7 @@ class Setup {
 	 * @return bool
 	 */
 	public function hide_acf_admin( bool $show_admin ): bool {
-		return ('local' === wp_get_environment_type());
+		return in_array( wp_get_environment_type(), [ 'local', 'development' ], true );
 	}
 
 	/**

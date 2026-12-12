@@ -174,7 +174,9 @@ pumpkin/
 │   └── styles/                       # Compiled CSS bundles
 │
 ├── 📁 includes/                      # Core PHP functionality
-│   ├── 📁 acf/                       # ACF integration classes
+│   ├── 📁 mods-plugins/              # Plugin integrations (ACF under mods-plugins/acf/)
+│   ├── 📁 mods-wp/                   # WordPress core mods (routing, security, cleanup)
+│   ├── 📁 cache/                     # Fragment cache utilities
 │   │   ├── class-sections.php        # Flexible content sections
 │   │   ├── class-setup.php           # ACF configuration
 │   │   └── json/                     # ACF field group exports
@@ -273,7 +275,8 @@ The heart of Pumpkin's component-based architecture:
 PHP classes that power the theme's features:
 
 - **`core/`** - Essential theme classes (Bootstrap, Component base, Page config)
-- **`acf/`** - ACF integration for flexible content sections
+- **`mods-plugins/acf/`** - ACF Pro integration, flexible sections JSON, and section renderer
+- **`mods-wp/`** - Template router filters, optional theme cleanup, security helpers
 - **`wp-mods/`** - WordPress core modifications (custom template loader, script loader)
 - **`utils/`** - Helper functions and traits for common tasks
 

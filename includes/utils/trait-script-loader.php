@@ -64,12 +64,22 @@ trait ScriptLoader
      */
     public function get_asset(string $asset_name): ?string
     {
+        $uri = self::get_asset_uri( $asset_name );
+
+        return null === $uri ? '' : $uri;
+    }
+
+    /**
+     * Resolve a built asset URI when present in the manifest (enqueue-if-exists).
+     */
+    public static function get_asset_uri( string $asset_name ): ?string {
         $manifest = self::get_manifest();
 
-        if ( empty( $manifest[$asset_name] ) )
-            return '';
+        if ( empty( $manifest[ $asset_name ] ) ) {
+            return null;
+        }
 
-        return get_stylesheet_directory_uri() . '/dist/' . $manifest[$asset_name];
+        return get_stylesheet_directory_uri() . '/dist/' . $manifest[ $asset_name ];
     }
 
     /**

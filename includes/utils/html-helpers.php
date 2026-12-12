@@ -134,3 +134,16 @@ function link( $link_data, string $class = '', string $id = '', array $attribute
 
 	return wrap( 'a', $link_data['title'], $attributes );
 }
+
+/**
+ * Fragment cache singleton (object-cache backed partial HTML).
+ */
+function pumpkin_fragment_cache(): \CodeSoup\Pumpkin\Cache\Fragment_Cache {
+	static $instance = null;
+
+	if ( null === $instance ) {
+		$instance = new \CodeSoup\Pumpkin\Cache\Fragment_Cache();
+	}
+
+	return $instance;
+}
