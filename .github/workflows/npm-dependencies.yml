@@ -1,3 +1,5 @@
+# Schedule and workflow_dispatch are registered from the repo default branch only.
+# See docs/github-actions.md — Operating model (promote to master or change default branch).
 name: npm dependencies
 
 on:
