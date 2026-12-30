@@ -10,33 +10,54 @@ defined( 'ABSPATH' ) || die;
  */
 final class Wp_Tidy_Bootstrap {
 
+	private const LEGACY_CONFIG_PRIORITY = 1;
+
 	public static function init(): void {
 		if ( ! class_exists( \CodeSoup\Wp_Tidy\Plugin::class ) ) {
+			add_action( 'admin_notices', [ self::class, 'render_missing_package_notice' ] );
+			_doing_it_wrong(
+				__METHOD__,
+				'The code-soup/wp-tidy package is not installed. Run composer install in the theme directory.',
+				'pumpkin'
+			);
 			return;
 		}
 
-		add_filter( 'wp_tidy_config', [ self::class, 'filter_config' ], 10 );
+		add_filter( 'wp_tidy_config', [ self::class, 'apply_legacy_filters' ], self::LEGACY_CONFIG_PRIORITY );
+		add_filter( 'login_errors', [ self::class, 'filter_login_errors' ], 20 );
 		\CodeSoup\Wp_Tidy\Plugin::init();
 	}
 
+	public static function render_missing_package_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		printf(
+			'<div class="notice notice-error"><p>%s</p></div>',
+			esc_html__(
+				'Pumpkin requires the code-soup/wp-tidy Composer package. Run composer install in the theme directory.',
+				'pumpkin'
+			)
+		);
+	}
+
 	/**
+	 * Legacy Pumpkin toggles applied early so later wp_tidy_config callbacks can override.
+	 *
 	 * @param array<string, mixed> $config
 	 * @return array<string, mixed>
 	 */
-	public static function filter_config( array $config ): array {
+	public static function apply_legacy_filters( array $config ): array {
 		if ( ! isset( $config['modules'] ) || ! is_array( $config['modules'] ) ) {
 			return $config;
 		}
 
-		$security_on = (bool) apply_filters( 'pumpkin_security_enabled', true );
-		if ( ! $security_on ) {
+		if ( ! (bool) apply_filters( 'pumpkin_security_enabled', true ) ) {
 			foreach ( array_keys( $config['modules'] ) as $module_key ) {
 				if ( is_string( $module_key ) && str_starts_with( $module_key, 'security.' ) ) {
 					$config['modules'][ $module_key ] = false;
 				}
 			}
-		} elseif ( isset( $config['security'] ) && is_array( $config['security'] ) ) {
-			$config['security']['login_error_message'] = __( 'Invalid credentials.', 'pumpkin' );
 		}
 
 		$cleanup_on = (bool) apply_filters( 'pumpkin_enable_theme_cleanup', false );
@@ -51,5 +72,13 @@ final class Wp_Tidy_Bootstrap {
 		}
 
 		return $config;
+	}
+
+	public static function filter_login_errors( string $error ): string {
+		if ( ! (bool) apply_filters( 'pumpkin_security_enabled', true ) ) {
+			return $error;
+		}
+
+		return __( 'Invalid credentials.', 'pumpkin' );
 	}
 }
