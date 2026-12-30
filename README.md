@@ -86,6 +86,17 @@ Code-based UI components with custom PHP class architecture.
 - Multiple template variations
 - Perfect for logos, breadcrumbs, social icons
 
+---
+
+### 7. WP Tidy (Composer)
+WordPress hardening, core cleanup, login tweaks, and plugin-specific declutter via the **code-soup/wp-tidy** package (replacing in-theme security/cleanup mods).
+
+**[📖 Read Full Documentation](docs/wp-tidy.md)**
+
+**Quick Overview:**
+- Bootstrapped from `includes/mods-wp/` after Composer autoload
+- Configure with the `wp_tidy_config` filter; legacy `pumpkin_security_enabled` and `pumpkin_enable_theme_cleanup` filters still map common toggles
+
 ### Requirements:
 - PHP 8.2+, WordPress 6.x
 - Node.js >= 22, npm
@@ -175,7 +186,7 @@ pumpkin/
 │
 ├── 📁 includes/                      # Core PHP functionality
 │   ├── 📁 mods-plugins/              # Plugin integrations (ACF under mods-plugins/acf/)
-│   ├── 📁 mods-wp/                   # WordPress core mods (routing, security, cleanup)
+│   ├── 📁 mods-wp/                   # Template router + wp-tidy bootstrap
 │   ├── 📁 cache/                     # Fragment cache utilities
 │   │   ├── class-sections.php        # Flexible content sections
 │   │   ├── class-setup.php           # ACF configuration
@@ -276,7 +287,7 @@ PHP classes that power the theme's features:
 
 - **`core/`** - Essential theme classes (Bootstrap, Component base, Page config)
 - **`mods-plugins/acf/`** - ACF Pro integration, flexible sections JSON, and section renderer
-- **`mods-wp/`** - Template router filters, optional theme cleanup, security helpers
+- **`mods-wp/`** - Template router filters and [wp-tidy](docs/wp-tidy.md) bootstrap (security/cleanup live in the Composer package)
 - **`wp-mods/`** - WordPress core modifications (custom template loader, script loader)
 - **`utils/`** - Helper functions and traits for common tasks
 
