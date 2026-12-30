@@ -33,13 +33,18 @@
         {
             "type": "composer",
             "url": "https://connect.advancedcustomfields.com"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/code-soup/wp-tidy"
         }
     ],
     "require": {
         "php": ">=8.2.0",
         "composer/installers": "~2.3.0",
         "wpengine/advanced-custom-fields-pro": "*",
-        "codesoup/acf-options": "^1.0"
+        "codesoup/acf-options": "^1.0",
+        "code-soup/wp-tidy": "^1.0"
     },
     "extra": {
         "installer-paths": {
