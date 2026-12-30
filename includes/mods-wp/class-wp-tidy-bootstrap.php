@@ -24,8 +24,12 @@ final class Wp_Tidy_Bootstrap {
 		}
 
 		add_filter( 'wp_tidy_config', [ self::class, 'apply_legacy_filters' ], self::LEGACY_CONFIG_PRIORITY );
-		add_filter( 'login_errors', [ self::class, 'filter_login_errors' ], 20 );
+		add_action( 'after_setup_theme', [ self::class, 'register_login_error_filter' ], 0 );
 		\CodeSoup\Wp_Tidy\Plugin::init();
+	}
+
+	public static function register_login_error_filter(): void {
+		add_filter( 'login_errors', [ self::class, 'filter_login_errors' ], 20 );
 	}
 
 	public static function render_missing_package_notice(): void {
@@ -75,10 +79,40 @@ final class Wp_Tidy_Bootstrap {
 	}
 
 	public static function filter_login_errors( string $error ): string {
-		if ( ! (bool) apply_filters( 'pumpkin_security_enabled', true ) ) {
+		if ( '' === $error || ! (bool) apply_filters( 'pumpkin_security_enabled', true ) ) {
+			return $error;
+		}
+
+		if ( self::is_non_credential_login_action() ) {
+			return $error;
+		}
+
+		$config = \CodeSoup\Wp_Tidy\Config::load();
+		if ( ! $config->enabled( 'security.login_generic_errors' ) ) {
+			return $error;
+		}
+
+		$configured = $config->get( 'security.login_error_message', 'Invalid username or password.' );
+		if ( ! is_string( $configured ) || $error !== $configured ) {
+			return $error;
+		}
+
+		$defaults   = \CodeSoup\Wp_Tidy\Config::defaults();
+		$default_msg = $defaults['security']['login_error_message'] ?? 'Invalid username or password.';
+		if ( $configured !== $default_msg ) {
 			return $error;
 		}
 
 		return __( 'Invalid credentials.', 'pumpkin' );
+	}
+
+	private static function is_non_credential_login_action(): bool {
+		if ( ! isset( $_REQUEST['action'] ) ) {
+			return false;
+		}
+
+		$action = sanitize_key( (string) wp_unslash( $_REQUEST['action'] ) );
+
+		return in_array( $action, array( 'lostpassword', 'register', 'resetpass', 'rp', 'confirmaction' ), true );
 	}
 }

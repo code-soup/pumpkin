@@ -29,7 +29,7 @@ These filters remain supported and map to wp-tidy module keys:
 
 | Filter | Default | Effect |
 |--------|---------|--------|
-| `pumpkin_security_enabled` | `true` | When `false`, disables all `security.*` modules. When `true`, keeps package security defaults; the login screen shows the Pumpkin-translated `Invalid credentials.` string via a late `login_errors` filter (after text domains load). |
+| `pumpkin_security_enabled` | `true` | When `false`, disables all `security.*` modules. When `true`, keeps package security defaults. If `security.login_generic_errors` stays enabled with wp-tidy’s default message, Pumpkin localizes that string to `Invalid credentials.` on the standard login form only (not lost-password, register, or reset flows). Custom `security.login_error_message` values are left unchanged. |
 | `pumpkin_enable_theme_cleanup` | `false` | Controls `cleanup.disable_emojis` and `cleanup.dequeue_block_styles` (the behavior previously in `Theme_Cleanup`). Other wp-tidy cleanup modules follow package defaults unless you change them via `wp_tidy_config`. |
 
 Legacy filters register on `wp_tidy_config` at priority **1** so child themes, mu-plugins, and other callbacks at the default priority can override them.
