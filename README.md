@@ -310,6 +310,7 @@ For detailed information on each feature, see the documentation files in the `/d
 - **[ACF Options Manager](https://github.com/code-soup/codesoup-acf-options)** - Theme options package
 - **[Global PHP Config](docs/global-php-config.md)** - Hardcoded configuration system
 - **[Static Components](docs/static-components.md)** - Reusable UI components
+- **[GitHub Actions](docs/github-actions.md)** - CI asset builds and scheduled npm updates
 
 
 # Hooker

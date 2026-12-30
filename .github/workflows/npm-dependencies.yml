@@ -1,0 +1,61 @@
+name: npm dependencies
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 8 1,15 * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout develop
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Update package.json (minor and patch only)
+        run: npx --yes npm-check-updates@18 -u --target minor
+
+      - name: Refresh lockfile
+        run: npm install
+
+      - name: Development build
+        run: npm run build
+
+      - name: Production build
+        run: npm run build:prod
+
+      - name: Branch name
+        id: branch
+        run: echo "name=chore/npm-dependencies-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: chore(deps): update npm dependencies
+          branch: ${{ steps.branch.outputs.name }}
+          delete-branch: true
+          base: develop
+          title: chore(deps): update npm dependencies
+          body: |
+            Automated npm dependency update workflow.
+
+            - Bumps are limited to **minor and patch** releases (`npm-check-updates --target minor`); major version upgrades are skipped.
+            - Development and production webpack builds were run in CI before this PR was opened.
+
+            Review the diff in `package.json` and `package-lock.json` before merging.

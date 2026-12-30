@@ -48,5 +48,4 @@ build/
 .~lock*
 */.~lock*
 composer.lock
-package-lock.json
 yarn.lock
